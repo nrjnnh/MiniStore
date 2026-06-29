@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Store</title>
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background-color:white;
+            margin:20px;
+        }
+
+        h1{
+            text-align:center;
+        }
+
+        .box{
+            background:white;
+            padding:15px;
+            margin-bottom:15px;
+            border:1px solid lightgray;
+        }
+
+        .top-cards{
+            display:flex;
+            gap:15px;
+            margin-bottom:15px;
+        }
+
+        .small-card{
+            flex:1;
+            background:white;
+            padding:15px;
+            border:1px solid lightgray;
+            text-align:center;
+        }
+
+        button{
+            padding:8px 15px;
+        }
+
+        input{
+            width:95%;
+            padding:8px;
+        }
+
+        ul{
+            padding-left:20px;
+        }
+
+        li{
+            cursor:pointer;
+            margin-bottom:5px;
+        }
+
+        li:hover{
+            color:red;
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="storeTitle">Mini Store</h1>
+    <p id="welcomeText">Loading...</p>
+
+    <div class="box">
+        <h3>Greeting</h3>
+        <input type="text" id="nameInput" placeholder="Enter your name.">
+        <p id="greeting"></p>
+    </div>
+
+    <div class="top-cards">
+        <div class="small-card">
+            <h2 id="totalProducts">Total Product</h2>
+        </div>
+        <div class="small-card">
+            <h2 id="storeStatus">Store Status</h2>
+        </div>
+    </div>
+
+    <div class="box">
+        <h3>Search for Products</h3>
+        <input type="text" id="searchInput" placeholder="Enter the Product Name. . .">
+    </div>
+
+    <div class="box">
+        <h3>Product List</h3>
+        <ul id="productList"></ul>
+    </div>
+
+    <div class="box">
+        <h3>Detail Product</h3>
+        <p>Name: <span id="productName">-</span></p>
+        <p>Price: <span id="productPrice">-</span></p>
+        <p>Category: <span id="productCategory">-</span></p>
+        <button id="buyBtn">Buy Now</button>
+        <p id="message"></p>
+    </div>
+
+    <div class="box">
+        <button id="refreshBtn">Refresh Dashboard</button>
+        <p id="statusMessage">No update yet.</p>
+    </div>
+
+    <script>
+        let storeTitle = document.getElementById("storeTitle");
+        let welcomeText = document.getElementById("welcomeText");
+
+        storeTitle.textContent = "Jannah Mini Store";
+        welcomeText.textContent = "Welcome to Our Mini Store.";
+
+        let nameInput = document.getElementById("nameInput");
+        let greeting = document.getElementById("greeting");
+
+        nameInput.addEventListener("input", function () {
+            greeting.textContent = "Hi, " + nameInput.value + "! Happy Shopping ^-^";
+        });
+
+
+        let totalProducts = document.getElementById("totalProducts");
+        let storeStatus = document.getElementById("storeStatus");
+        let refreshBtn = document.getElementById("refreshBtn");
+        let statusMessage = document.getElementById("statusMessage");
+
+        let searchInput = document.getElementById("searchInput");
+        let productList = document.getElementById("productList");
+
+        let productName = document.getElementById("productName");
+        let productPrice = document.getElementById("productPrice");
+        let productCategory = document.getElementById("productCategory");
+
+        let buyBtn = document.getElementById("buyBtn");
+        let message = document.getElementById("message");
+
+        let products = [];
+
+        function loadProducts() {
+            fetch("https://dummyjson.com/products")
+                .then(function (response) {
+                    return response.json();
+                })
+                .then(function (data) {
+                    products = data.products.slice(0, 5);
+
+                    totalProducts.textContent = "Total Products: " + products.length;
+                    storeStatus.textContent = "Store Status: Active";
+
+                    showProducts(products);
+                    showDetail(products[0]);
+                });
+        }
+
+        function showProducts(list) {
+            productList.innerHTML = "";
+
+            for (let i = 0; i < list.length; i++) {
+                let product = list[i];
+
+                let li = document.createElement("li");
+                li.textContent = product.title + " - $" + product.price;
+
+                li.addEventListener("click", function () {
+                    showDetail(product);
+                });
+
+                productList.appendChild(li);
+            }
+        }
+
+        function showDetail(product) {
+            productName.textContent = product.title;
+            productPrice.textContent = "$" + product.price;
+
+            if (product.price > 100) {
+                productCategory.textContent = "Expensive";
+            } else {
+                productCategory.textContent = "Cheap";
+            }
+
+            message.textContent = "";
+        }
+
+        loadProducts();
+
+        buyBtn.addEventListener("click", function () {
+            message.textContent = "Product added to cart!";
+        });
+
+        refreshBtn.addEventListener("click", function () {
+            loadProducts();
+            statusMessage.textContent = "Dashboard updated successfully.";
+        });
+
+        searchInput.addEventListener("keyup", function () {
+            let keyword = searchInput.value.toLowerCase();
+            let result = [];
+
+            for (let i = 0; i < products.length; i++) {
+                if (products[i].title.toLowerCase().includes(keyword)) {
+                    result.push(products[i]);
+                }
+            }
+
+            showProducts(result);
+        });
+    </script>
+
+</body>
+</html>
